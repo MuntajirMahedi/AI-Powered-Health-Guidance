@@ -57,28 +57,51 @@ export default {
           border: "hsl(var(--sidebar-border))",
           ring: "hsl(var(--sidebar-ring))",
         },
+        widget: {
+          bg: "hsl(var(--widget-bg))",
+          header: "hsl(var(--widget-header))",
+        },
+        step: {
+          inactive: "hsl(var(--step-inactive))",
+          active: "hsl(var(--step-active))",
+          complete: "hsl(var(--step-complete))",
+        },
+        question: {
+          card: "hsl(var(--question-card))",
+        },
+        warning: {
+          bg: "hsl(var(--warning-bg))",
+          border: "hsl(var(--warning-border))",
+          text: "hsl(var(--warning-text))",
+        },
+        success: {
+          bg: "hsl(var(--success-bg))",
+          border: "hsl(var(--success-border))",
+          text: "hsl(var(--success-text))",
+        },
+        info: {
+          bg: "hsl(var(--info-bg))",
+          border: "hsl(var(--info-border))",
+          text: "hsl(var(--info-text))",
+        },
       },
       borderRadius: {
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
       },
+      fontFamily: {
+        sans: ['Inter', 'sans-serif'],
+        heading: ['Plus Jakarta Sans', 'sans-serif'],
+      },
       keyframes: {
         "accordion-down": {
-          from: {
-            height: "0",
-          },
-          to: {
-            height: "var(--radix-accordion-content-height)",
-          },
+          from: { height: "0" },
+          to: { height: "var(--radix-accordion-content-height)" },
         },
         "accordion-up": {
-          from: {
-            height: "var(--radix-accordion-content-height)",
-          },
-          to: {
-            height: "0",
-          },
+          from: { height: "var(--radix-accordion-content-height)" },
+          to: { height: "0" },
         },
       },
       animation: {
