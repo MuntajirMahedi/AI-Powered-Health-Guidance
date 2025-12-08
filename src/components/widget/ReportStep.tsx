@@ -1,27 +1,223 @@
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { DisclaimerBanner } from './DisclaimerBanner';
-import { ArrowLeft, Download, RefreshCw, Loader2, FileText, AlertTriangle, Heart, Pill, Stethoscope, Phone } from 'lucide-react';
+import {
+  ArrowLeft,
+  Download,
+  RefreshCw,
+  FileText,
+  AlertTriangle,
+  Heart,
+  Mail,
+} from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import jsPDF from 'jspdf';
+import emailjs from '@emailjs/browser';
+import type { UserInfo, ProblemInfo } from '@/types/medical';
+import { useToast } from '@/components/ui/use-toast';
+
+// 🔐 EmailJS config from env (fill these in .env)
+const EMAILJS_SERVICE_ID = import.meta.env
+  .VITE_EMAILJS_SERVICE_ID as string | undefined;
+const EMAILJS_TEMPLATE_ID = import.meta.env
+  .VITE_EMAILJS_TEMPLATE_ID as string | undefined;
+const EMAILJS_PUBLIC_KEY = import.meta.env
+  .VITE_EMAILJS_PUBLIC_KEY as string | undefined;
+
+if (EMAILJS_PUBLIC_KEY) {
+  emailjs.init(EMAILJS_PUBLIC_KEY);
+}
 
 interface ReportStepProps {
   report: string;
   isLoading: boolean;
   onBack: () => void;
   onRestart: () => void;
+  userInfo: UserInfo;
+  problem: ProblemInfo;
 }
 
-export function ReportStep({ report, isLoading, onBack, onRestart }: ReportStepProps) {
-  const handleDownload = () => {
-    const blob = new Blob([report], { type: 'text/html' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'health-summary.html';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+export function ReportStep({
+  report,
+  isLoading,
+  onBack,
+  onRestart,
+  userInfo,
+  problem,
+}: ReportStepProps) {
+  const [isSending, setIsSending] = useState(false);
+  const { toast } = useToast();
+
+  // 🧾 Build the PDF (used by both download + email)
+  const createPdfDoc = () => {
+    const doc = new jsPDF({
+      unit: 'pt',
+      format: 'a4',
+    });
+
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const pageHeight = doc.internal.pageSize.getHeight();
+
+    let y = 60;
+
+    // Header
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(18);
+    doc.text('Health Assistant Report', pageWidth / 2, y, {
+      align: 'center',
+    });
+
+    y += 24;
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(11);
+    doc.setTextColor(60);
+
+    // User info block
+    const userLines = [
+      `Name: ${userInfo.name || '-'}`,
+      `Age: ${userInfo.age || '-'}`,
+      `Gender: ${userInfo.gender || '-'}`,
+      `Email: ${userInfo.email || '-'}`,
+      `Region: ${userInfo.region || '-'}`,
+      `Duration: ${problem.duration || '-'}`,
+      `Main concern: ${problem.disease_type || '-'}`,
+    ];
+    userLines.forEach(line => {
+      doc.text(line, 50, y);
+      y += 14;
+    });
+
+    y += 10;
+    doc.setDrawColor(200);
+    doc.line(40, y, pageWidth - 40, y);
+    y += 24;
+
+    // Convert markdown-ish report to plain-ish text for PDF
+    let plainReport = report
+      .replace(/^#\s+/gm, '')
+      .replace(/^##\s+/gm, '')
+      .replace(/^###\s+/gm, '')
+      .replace(/\*\*(.*?)\*\*/g, '$1')
+      .replace(/\*(.*?)\*/g, '$1')
+      .replace(/^\-\s+/gm, '• ')
+      .replace(/```[\s\S]*?```/g, '');
+
+    const marginX = 50;
+    const maxWidth = pageWidth - marginX * 2;
+    const lineHeight = 14;
+
+    const lines = doc.splitTextToSize(plainReport, maxWidth);
+
+    doc.setFontSize(11);
+    doc.setTextColor(30);
+
+    lines.forEach(line => {
+      if (y > pageHeight - 60) {
+        // Footer before new page
+        doc.setFontSize(9);
+        doc.setTextColor(130);
+        doc.text(
+          'Developed by dotit services',
+          pageWidth / 2,
+          pageHeight - 30,
+          { align: 'center' },
+        );
+
+        doc.addPage();
+        y = 60;
+        doc.setFontSize(11);
+        doc.setTextColor(30);
+      }
+
+      doc.text(line, marginX, y);
+      y += lineHeight;
+    });
+
+    // Footer on last page
+    doc.setFontSize(9);
+    doc.setTextColor(130);
+    doc.text('Developed by dotit services', pageWidth / 2, pageHeight - 30, {
+      align: 'center',
+    });
+
+    return doc;
   };
+
+  const handleDownloadPdf = () => {
+    if (!report) return;
+    const doc = createPdfDoc();
+    doc.save('health-summary.pdf');
+  };
+
+  // 📧 Send report via EmailJS as PDF ATTACHMENT
+const handleSendEmail = async () => {
+  if (!report || !userInfo.email) {
+    toast({
+      variant: "destructive",
+      title: "Missing Information",
+      description: "Please enter user email or generate report first.",
+    });
+    return;
+  }
+
+  if (!EMAILJS_SERVICE_ID || !EMAILJS_TEMPLATE_ID || !EMAILJS_PUBLIC_KEY) {
+    toast({
+      variant: "destructive",
+      title: "Email configuration missing",
+      description: "EmailJS environment variables are not set.",
+    });
+    return;
+  }
+
+  setIsSending(true);
+
+  try {
+    // Format nicely for email body
+    const emailBody = `
+ Patient Details  
+-------------------  
+Name: ${userInfo.name}  
+Age: ${userInfo.age}  
+Gender: ${userInfo.gender}  
+Email: ${userInfo.email}  
+Region: ${userInfo.region || "Not Provided"}  
+
+🩺 Report Summary  
+-------------------  
+${report.replace(/\*\*/g, "")}  
+
+⚠️ Disclaimer  
+-------------------  
+This tool does not provide medical diagnosis or treatment. Always consult a qualified professional.
+`;
+
+    await emailjs.send(
+      EMAILJS_SERVICE_ID,
+      EMAILJS_TEMPLATE_ID,
+      {
+        to_email: userInfo.email,
+        to_name: userInfo.name || "User",
+        message: emailBody,
+      },
+      EMAILJS_PUBLIC_KEY
+    );
+
+    toast({
+      title: "Email Sent Successfully 📩",
+      description: "The report has been emailed to the provided address.",
+    });
+  } catch (error) {
+    console.error(error);
+    toast({
+      variant: "destructive",
+      title: "Email Failed",
+      description: "There was an issue sending the email. Try again.",
+    });
+  } finally {
+    setIsSending(false);
+  }
+};
+
 
   if (isLoading) {
     return (
@@ -42,7 +238,7 @@ export function ReportStep({ report, isLoading, onBack, onRestart }: ReportStepP
     );
   }
 
-  // Simple markdown-like rendering
+  // Same renderReport you already have
   const renderReport = () => {
     if (!report) {
       return (
@@ -55,21 +251,41 @@ export function ReportStep({ report, isLoading, onBack, onRestart }: ReportStepP
       );
     }
 
-    // Basic markdown to HTML conversion
     const html = report
-      .replace(/^# (.*$)/gim, '<h1 class="text-xl font-heading font-bold text-foreground mb-4 mt-6 first:mt-0">$1</h1>')
-      .replace(/^## (.*$)/gim, '<h2 class="text-lg font-heading font-semibold text-foreground mb-3 mt-5 flex items-center gap-2">$1</h2>')
-      .replace(/^### (.*$)/gim, '<h3 class="text-base font-semibold text-foreground mb-2 mt-4">$1</h3>')
-      .replace(/^\- (.*$)/gim, '<li class="ml-4 mb-1 text-sm text-foreground/90">$1</li>')
+      .replace(
+        /^# (.*$)/gim,
+        '<h1 class="text-xl font-heading font-bold text-foreground mb-4 mt-6 first:mt-0">$1</h1>',
+      )
+      .replace(
+        /^## (.*$)/gim,
+        '<h2 class="text-lg font-heading font-semibold text-foreground mb-3 mt-5 flex items-center gap-2">$1</h2>',
+      )
+      .replace(
+        /^### (.*$)/gim,
+        '<h3 class="text-base font-semibold text-foreground mb-2 mt-4">$1</h3>',
+      )
+      .replace(
+        /^\- (.*$)/gim,
+        '<li class="ml-4 mb-1 text-sm text-foreground/90">$1</li>',
+      )
       .replace(/\*\*(.*?)\*\*/g, '<strong class="font-semibold">$1</strong>')
       .replace(/\*(.*?)\*/g, '<em>$1</em>')
-      .replace(/\n\n/g, '</p><p class="mb-3 text-sm text-foreground/90 leading-relaxed">')
-      .replace(/^(?!<[hlu])/gm, '<p class="mb-3 text-sm text-foreground/90 leading-relaxed">')
-      .replace(/<\/p><p class="mb-3[^"]*"><li/g, '<ul class="mb-4 space-y-1"><li')
+      .replace(
+        /\n\n/g,
+        '</p><p class="mb-3 text-sm text-foreground/90 leading-relaxed">',
+      )
+      .replace(
+        /^(?!<[hlu])/gm,
+        '<p class="mb-3 text-sm text-foreground/90 leading-relaxed">',
+      )
+      .replace(
+        /<\/p><p class="mb-3[^"]*"><li/g,
+        '<ul class="mb-4 space-y-1"><li',
+      )
       .replace(/<\/li><\/p>/g, '</li></ul>');
 
     return (
-      <div 
+      <div
         className="prose prose-sm max-w-none"
         dangerouslySetInnerHTML={{ __html: html }}
       />
@@ -99,7 +315,7 @@ export function ReportStep({ report, isLoading, onBack, onRestart }: ReportStepP
       <ScrollArea className="flex-1 p-5">
         <div className="space-y-4">
           {renderReport()}
-          
+
           <div className="mt-6">
             <DisclaimerBanner />
           </div>
@@ -109,26 +325,43 @@ export function ReportStep({ report, isLoading, onBack, onRestart }: ReportStepP
       {/* Actions */}
       <div className="p-4 border-t border-border bg-muted/30 space-y-3">
         <div className="flex gap-3">
-          <Button 
-            variant="outline" 
-            onClick={handleDownload}
+          <Button
+            variant="outline"
+            onClick={handleDownloadPdf}
             className="flex-1"
             disabled={!report}
           >
             <Download className="w-4 h-4 mr-1" />
-            Download
+            Download PDF
           </Button>
-          <Button 
-            variant="medical" 
-            onClick={onRestart}
+
+          <Button
+            variant="medical"
+            onClick={handleSendEmail}
             className="flex-1"
+            disabled={!report || isSending || !userInfo.email}
           >
-            <RefreshCw className="w-4 h-4 mr-1" />
-            Start Over
+            {isSending ? (
+              <>
+                <RefreshCw className="w-4 h-4 mr-1 animate-spin" />
+                Sending...
+              </>
+            ) : (
+              <>
+                <Mail className="w-4 h-4 mr-1" />
+                Email Report
+              </>
+            )}
           </Button>
         </div>
-        <Button 
-          variant="ghost" 
+
+        <Button variant="outline" onClick={onRestart} className="w-full">
+          <RefreshCw className="w-4 h-4 mr-1" />
+          Start Over
+        </Button>
+
+        <Button
+          variant="ghost"
           onClick={onBack}
           className="w-full text-muted-foreground"
         >

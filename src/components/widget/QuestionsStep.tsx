@@ -100,29 +100,41 @@ export function QuestionsStep({
             {currentQuestion.text}
           </p>
 
-          {currentQuestion.type === 'yes_no' && (
-            <div className="grid grid-cols-2 gap-3">
-              {['Yes', 'No'].map((option) => (
-                <button
-                  key={option}
-                  onClick={() => handleAnswer(option.toLowerCase())}
-                  className={cn(
-                    'flex items-center justify-center gap-2 p-4 rounded-lg border-2 transition-all duration-200',
-                    currentAnswer?.answer === option.toLowerCase()
-                      ? 'border-primary bg-accent text-primary'
-                      : 'border-border hover:border-primary/50 hover:bg-accent/50'
-                  )}
-                >
-                  {currentAnswer?.answer === option.toLowerCase() ? (
-                    <Check className="w-4 h-4" />
-                  ) : (
-                    <Circle className="w-4 h-4" />
-                  )}
-                  <span className="font-medium">{option}</span>
-                </button>
-              ))}
-            </div>
+        {currentQuestion.type === 'yes_no' && (
+  <div className="grid grid-cols-3 gap-3">
+    {['Yes', 'No', 'Maybe'].map(option => {
+      const value =
+        option === 'Yes'
+          ? 'yes'
+          : option === 'No'
+          ? 'no'
+          : 'maybe';
+
+      const isSelected = currentAnswer?.answer === value;
+
+      return (
+        <button
+          key={option}
+          onClick={() => handleAnswer(value)}
+          className={cn(
+            'flex items-center justify-center gap-2 p-3 rounded-lg border-2 text-center text-xs sm:text-sm transition-all duration-200',
+            isSelected
+              ? 'border-primary bg-accent text-primary'
+              : 'border-border hover:border-primary/50 hover:bg-accent/50'
           )}
+        >
+          {isSelected ? (
+            <Check className="w-4 h-4" />
+          ) : (
+            <Circle className="w-4 h-4" />
+          )}
+          <span className="font-medium">{option}</span>
+        </button>
+      );
+    })}
+  </div>
+)}
+
 
           {currentQuestion.type === 'multi_choice' && currentQuestion.options && (
             <div className="space-y-2">
