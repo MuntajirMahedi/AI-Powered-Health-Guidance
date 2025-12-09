@@ -29,9 +29,13 @@ export function QuestionsStep({
   const allAnswered = questions.length > 0 && answers.length === questions.length;
   const progress = questions.length > 0 ? ((currentIndex + 1) / questions.length) * 100 : 0;
 
+  // Auto-next only for YES/NO and MULTI CHOICE
   const handleAnswer = (answer: string) => {
-    if (currentQuestion) {
-      onAnswer(currentQuestion.id, currentQuestion.text, answer);
+    if (!currentQuestion) return;
+
+    onAnswer(currentQuestion.id, currentQuestion.text, answer);
+
+    if (currentQuestion.type !== "numeric") {
       if (currentIndex < questions.length - 1) {
         setTimeout(() => setCurrentIndex(currentIndex + 1), 200);
       }
@@ -79,6 +83,7 @@ export function QuestionsStep({
 
   return (
     <div className="flex flex-col h-full fade-in">
+      
       {/* Progress bar */}
       <div className="px-5 pt-4 pb-2">
         <div className="flex items-center justify-between text-xs text-muted-foreground mb-2">
@@ -93,49 +98,48 @@ export function QuestionsStep({
         </div>
       </div>
 
-      {/* Question card */}
+      {/* Question Block */}
       <div className="flex-1 p-5">
         <div className="bg-question-card border border-border rounded-xl p-5 shadow-sm">
           <p className="text-sm font-medium text-foreground mb-4 leading-relaxed">
             {currentQuestion.text}
           </p>
 
-        {currentQuestion.type === 'yes_no' && (
-  <div className="grid grid-cols-3 gap-3">
-    {['Yes', 'No', 'Maybe'].map(option => {
-      const value =
-        option === 'Yes'
-          ? 'yes'
-          : option === 'No'
-          ? 'no'
-          : 'maybe';
+          {/* YES/NO/MAYBE */}
+          {currentQuestion.type === 'yes_no' && (
+            <div className="grid grid-cols-3 gap-3">
+              {['Yes', 'No', 'Maybe'].map(option => {
+                const value =
+                  option === 'Yes' ? 'yes' :
+                  option === 'No' ? 'no' :
+                  'maybe';
 
-      const isSelected = currentAnswer?.answer === value;
+                const isSelected = currentAnswer?.answer === value;
 
-      return (
-        <button
-          key={option}
-          onClick={() => handleAnswer(value)}
-          className={cn(
-            'flex items-center justify-center gap-2 p-3 rounded-lg border-2 text-center text-xs sm:text-sm transition-all duration-200',
-            isSelected
-              ? 'border-primary bg-accent text-primary'
-              : 'border-border hover:border-primary/50 hover:bg-accent/50'
+                return (
+                  <button
+                    key={option}
+                    onClick={() => handleAnswer(value)}
+                    className={cn(
+                      'flex items-center justify-center gap-2 p-3 rounded-lg border-2 text-center text-xs sm:text-sm transition-all duration-200',
+                      isSelected
+                        ? 'border-primary bg-accent text-primary'
+                        : 'border-border hover:border-primary/50 hover:bg-accent/50'
+                    )}
+                  >
+                    {isSelected ? (
+                      <Check className="w-4 h-4" />
+                    ) : (
+                      <Circle className="w-4 h-4" />
+                    )}
+                    <span className="font-medium">{option}</span>
+                  </button>
+                );
+              })}
+            </div>
           )}
-        >
-          {isSelected ? (
-            <Check className="w-4 h-4" />
-          ) : (
-            <Circle className="w-4 h-4" />
-          )}
-          <span className="font-medium">{option}</span>
-        </button>
-      );
-    })}
-  </div>
-)}
 
-
+          {/* MULTI-CHOICE */}
           {currentQuestion.type === 'multi_choice' && currentQuestion.options && (
             <div className="space-y-2">
               {currentQuestion.options.map((option) => (
@@ -160,12 +164,15 @@ export function QuestionsStep({
             </div>
           )}
 
+          {/* NUMERIC (No Auto Next) */}
           {currentQuestion.type === 'numeric' && (
             <Input
               type="number"
               placeholder="Enter a number"
               value={currentAnswer?.answer || ''}
-              onChange={(e) => handleAnswer(e.target.value)}
+              onChange={(e) =>
+                onAnswer(currentQuestion.id, currentQuestion.text, e.target.value)
+              }
               className="text-center text-lg"
             />
           )}
@@ -207,7 +214,7 @@ export function QuestionsStep({
           )}
         </div>
 
-        {/* Quick navigation dots */}
+        {/* Quick Dots */}
         <div className="flex justify-center gap-1.5 flex-wrap">
           {questions.map((q, i) => {
             const isAnswered = answers.some(a => a.question_id === q.id);
@@ -225,6 +232,10 @@ export function QuestionsStep({
             );
           })}
         </div>
+
+        <p className="text-center text-xs text-muted-foreground mt-2">
+          Developed by <span className="font-semibold text-primary">DOT IT Services</span>
+        </p>
       </div>
     </div>
   );

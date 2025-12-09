@@ -127,6 +127,7 @@ export function UserInfoStep({ data, onUpdate, onNext }: UserInfoStepProps) {
         </div>
       </div>
 
+      {/* CONTINUE BUTTON */}
       <Button 
         variant="medical" 
         className="w-full" 
@@ -136,6 +137,11 @@ export function UserInfoStep({ data, onUpdate, onNext }: UserInfoStepProps) {
         Continue
         <ArrowRight className="w-4 h-4 ml-1" />
       </Button>
+
+      {/* 🌟 DEVELOPED BY DOT IT — ADDED HERE */}
+      <p className="text-center text-xs text-muted-foreground mt-2">
+        Developed by <span className="font-semibold text-primary">DOT IT Services</span>
+      </p>
     </div>
   );
 }

@@ -5,12 +5,23 @@ import { Button } from '@/components/ui/button';
 const Index = () => {
   return (
     <div className="min-h-screen bg-background">
+      
       {/* Hero Section */}
       <header className="relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-accent/30 to-background" />
         <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-primary/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
         
         <div className="relative container mx-auto px-6 py-20 lg:py-32">
+          
+          {/* YOUR COMPANY LOGO */}
+          <div className="mb-8">
+            <img 
+              src="/logo.png" 
+              alt="DOT IT" 
+              className="w-32 h-auto drop-shadow-md"
+            />
+          </div>
+
           <div className="max-w-3xl">
             <div className="inline-flex items-center gap-2 bg-accent px-4 py-2 rounded-full text-sm font-medium text-accent-foreground mb-6">
               <Heart className="w-4 h-4" />
@@ -32,6 +43,7 @@ const Index = () => {
                 Try the Widget
                 <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
               </Button>
+
               <Button variant="outline" size="xl">
                 Learn More
               </Button>
@@ -82,9 +94,11 @@ const Index = () => {
                 <div className="w-14 h-14 bg-accent rounded-xl flex items-center justify-center mb-5 group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
                   <feature.icon className="w-7 h-7 text-primary group-hover:text-primary-foreground" />
                 </div>
+
                 <h3 className="font-heading font-semibold text-lg text-foreground mb-2">
                   {feature.title}
                 </h3>
+
                 <p className="text-muted-foreground text-sm">
                   {feature.description}
                 </p>
@@ -115,8 +129,8 @@ const Index = () => {
       <section className="py-20">
         <div className="container mx-auto px-6">
           <div className="bg-gradient-to-br from-primary to-primary/80 rounded-3xl p-10 lg:p-16 text-center relative overflow-hidden">
-            <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmZmZmYiIGZpbGwtb3BhY2l0eT0iMC4xIj48cGF0aCBkPSJNMzYgMzRoLTJ2LTRoMnY0em0wLTZ2LTRoLTJ2NGgyem0tNiAwdi00aC0ydjRoMnptMCA2aC0ydi00aDJ2NHptLTYtNnYtNGgtMnY0aDJ6bTAgNmgtMnYtNGgydjR6Ii8+PC9nPjwvZz48L3N2Zz4=')] opacity-30" />
-            
+            <div className="absolute inset-0 opacity-30 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmZmZmYiIGZpbGwtb3BhY2l0eT0iMC4xIj48cGF0aCBkPSJNMzYgMzRoLTJ2LTRoMnY0em0wLTZ2LTRoLTJ2NGgyem0tNiAwdi00aC0ydjRoMnptMCA2aC0ydi00aDJ2NHptLTYtNnYtNGgtMnY0aDJ6bTAgNmgtMnYtNGgydjR6Ii8+PC9nPjwvZz48L3N2Zz4=')]" />
+
             <div className="relative z-10">
               <h2 className="font-heading text-3xl lg:text-4xl font-bold text-primary-foreground mb-4">
                 Ready to Get Started?
@@ -124,6 +138,7 @@ const Index = () => {
               <p className="text-primary-foreground/80 text-lg mb-8 max-w-xl mx-auto">
                 Click the chat button in the bottom right corner to try our health information assistant
               </p>
+
               <div className="inline-flex items-center gap-3 bg-primary-foreground/10 backdrop-blur-sm rounded-full px-6 py-3 text-primary-foreground">
                 <div className="w-3 h-3 bg-step-complete rounded-full animate-pulse" />
                 <span className="font-medium">Widget is ready</span>
@@ -136,9 +151,16 @@ const Index = () => {
       {/* Footer */}
       <footer className="border-t border-border py-8">
         <div className="container mx-auto px-6 text-center">
-          <p className="text-sm text-muted-foreground">
+          
+          <p className="text-sm text-muted-foreground mb-2">
             © 2024 Health Assistant Widget. For educational purposes only. Not medical advice.
           </p>
+
+          {/* DEVELOPED BY DOT IT */}
+          <p className="text-sm text-foreground font-semibold">
+            Developed by <span className="text-primary">DOT IT Services</span>
+          </p>
+
         </div>
       </footer>
 

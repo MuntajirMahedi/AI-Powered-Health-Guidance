@@ -130,6 +130,10 @@ export function ProblemStep({ data, onUpdate, onNext, onBack }: ProblemStepProps
           <ArrowRight className="w-4 h-4 ml-1" />
         </Button>
       </div>
+      {/* 🌟 DEVELOPED BY DOT IT — ADDED HERE */}
+      <p className="text-center text-xs text-muted-foreground mt-2">
+        Developed by <span className="font-semibold text-primary">DOT IT Services</span>
+      </p>
     </div>
   );
 }

@@ -149,6 +149,10 @@ export function ReportStep({
     doc.save('health-summary.pdf');
   };
 
+
+
+
+  
   // 📧 Send report via EmailJS as PDF ATTACHMENT
 const handleSendEmail = async () => {
   if (!report || !userInfo.email) {
@@ -171,25 +175,36 @@ const handleSendEmail = async () => {
 
   setIsSending(true);
 
+
+
+
+//    Patient Details  
+// -------------------  
+// Name: ${userInfo.name}  
+// Age: ${userInfo.age}  
+// Gender: ${userInfo.gender}  
+// Email: ${userInfo.email}  
+// Region: ${userInfo.region || "Not Provided"}  
+
+// 🩺 Report Summary  
+// -------------------  
+
+
+
+
   try {
     // Format nicely for email body
     const emailBody = `
- Patient Details  
--------------------  
-Name: ${userInfo.name}  
-Age: ${userInfo.age}  
-Gender: ${userInfo.gender}  
-Email: ${userInfo.email}  
-Region: ${userInfo.region || "Not Provided"}  
-
-🩺 Report Summary  
--------------------  
 ${report.replace(/\*\*/g, "")}  
-
-⚠️ Disclaimer  
--------------------  
-This tool does not provide medical diagnosis or treatment. Always consult a qualified professional.
 `;
+
+
+
+
+// ⚠️ Disclaimer  
+// -------------------  
+// This tool does not provide medical diagnosis or treatment. Always consult a qualified professional.
+
 
     await emailjs.send(
       EMAILJS_SERVICE_ID,
@@ -197,6 +212,10 @@ This tool does not provide medical diagnosis or treatment. Always consult a qual
       {
         to_email: userInfo.email,
         to_name: userInfo.name || "User",
+        age: userInfo.age,
+        gender: userInfo.gender,
+        region: userInfo.region,
+
         message: emailBody,
       },
       EMAILJS_PUBLIC_KEY
@@ -368,6 +387,11 @@ This tool does not provide medical diagnosis or treatment. Always consult a qual
           <ArrowLeft className="w-4 h-4 mr-1" />
           Back to Questions
         </Button>
+        
+      {/* 🌟 DEVELOPED BY DOT IT — ADDED HERE */}
+      <p className="text-center text-xs text-muted-foreground mt-2">
+        Developed by <span className="font-semibold text-primary">DOT IT Services</span>
+      </p>  
       </div>
     </div>
   );
